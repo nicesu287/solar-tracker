@@ -14,4 +14,5 @@
 13,"LDR, R, SW",Cảm biến & thụ động,"4x LDR GL5528, trở 10k/100k/4.7k/1kOhm, tụ 10nF, 2 nút nhấn",1 bộ,35000,35000
 14,"J, WIRE","Đầu nối, bo & dây dẫn","PCB/Testboard đồng, Header 2.54mm, Domino KF301, dây động lực",1 bộ,50000,50000
 15,MECH,Khung cơ khí & gá Pan-Tilt,Giá đỡ Pan-Tilt hợp kim + đế 250x250x400 mm & vách chữ thập,1 bộ,120000,120000
-Tổng,,Tổng chi phí dự toán (BOM),Đạt định mức ngân sách 1.000.000 - 1.500.000 VNĐ,,,1280000
+16,"Q2, D2, D3, HS",Mạch Load Sharing & bảo vệ nguồn,"P-MOSFET AO3401 (4A) + 2x Diode Schottky 1N5822 (3A) + 2x tản nhiệt mini TP4056",1 bộ,20000,20000
+Tổng,,Tổng chi phí dự toán (BOM),Đạt định mức ngân sách 1.000.000 - 1.500.000 VNĐ,,,1300000

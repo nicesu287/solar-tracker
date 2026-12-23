@@ -25,11 +25,14 @@
 | 13 | `LDR, R, SW` | Cảm biến & thụ động | 4× `LDR GL5528`, trở `10k/100k/4.7k/1kΩ`, tụ `10 nF`, 2 nút nhấn | 1 bộ | 35.000 | 35.000 |
 | 14 | `J, WIRE` | Đầu nối, bo & dây dẫn | PCB/Testboard đồng, Header `2.54 mm`, Domino `KF301`, dây động lực | 1 bộ | 50.000 | 50.000 |
 | 15 | `MECH` | Khung cơ khí & gá Pan-Tilt | Giá đỡ Pan-Tilt hợp kim + đế `250×250×400 mm` & vách chữ thập | 1 bộ | 120.000 | 120.000 |
-| **Tổng** | — | **Tổng chi phí dự toán (BOM)** | **Đạt định mức ngân sách `1.000.000 – 1.500.000 VNĐ`** | — | — | **1.280.000** |
+| 16 | `Q2, D2, D3, HS` | Mạch Load Sharing & bảo vệ nguồn | P-MOSFET `AO3401` (`4A`) + 2× Diode Schottky `1N5822` (`3A`) + 2× tản nhiệt mini `TP4056` | 1 bộ | 20.000 | 20.000 |
+| **Tổng** | — | **Tổng chi phí dự toán (BOM)** | **Đạt định mức ngân sách `1.000.000 – 1.500.000 VNĐ`** | — | — | **1.300.000** |
 
 ---
 
 ## Lưu ý lắp ráp & đấu nối thực tế
+- **Mạch Load Sharing (`Power Path`) cho nhánh `2× 18650 → XL6009`:** Nối `D` (Drain) của `AO3401` vào `OUT+` của `TP4056 #2`; nối `S` (Source) vào Cathode `1N5822` (đầu vạch bạc) và `XL6009 IN+`; nối `G` (Gate) vào bus `5.0V` (`LM2596 OUT+`) và trở kéo xuống `10 kΩ` về `GND` (`OUT-`). Tuyệt đối **không** nối tắt cực `B-` của pin xuống `GND` chung để giữ nguyên mạch bảo vệ `DW01A`.
+- **Chống dòng ngược tấm pin:** Mắc nối tiếp 1 Diode Schottky `1N5822` (`3A`) giữa cực dương tấm pin `18V-10W` và `LM2596 IN+` để ngăn pin/tụ phóng ngược về tấm quang điện vào ban đêm.
 - **Cầu phân áp bảo vệ chân ADC (`≤ 3.3V`):** Lắp cầu phân áp `100 kΩ / 10 kΩ` (`11:1`) tại `PA4` (đo tấm pin `18V-10W`) và `10 kΩ / 10 kΩ` (`2:1`) tại `PA5` (`2× 18650` nguồn nuôi), `PA6` (`4× 18650` pin sạc đầu ra).
 - **Nối đất hình sao (`Star Ground`):** Gom dây `GND` dòng cao của Servo về thẳng cực âm tụ `1000 µF`/nguồn chính, tách riêng với `GND` tín hiệu `LDR` và `OLED` để tránh nhiễu.
 - **Dây dẫn công suất:** Sử dụng dây tiết diện tối thiểu `20 AWG` cho đường pin `18650`, `LM2596`, `XL6009` và nguồn `5V` cấp `2× Servo MG996R`.

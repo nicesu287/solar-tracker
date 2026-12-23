@@ -37,7 +37,7 @@ Tối đa hóa hiệu suất thu thập năng lượng mặt trời thông qua c
 
 ### 5. Functions
 - **Điều hướng & Cân bằng cơ học:** Tính toán quang sai và điều khiển không gian 2 trục (`Pan` / `Tilt`) bằng cụm 2 động cơ Servo tải nặng `MG996R` (`20 kg·cm`).
-- **Quản lý lưu trữ & Chia tải dòng cao:** Sử dụng mạch `LM2596` hạ áp từ `18V` xuống `5V`, nạp qua `2× TP4056` cho khối `4× 18650` lưu trữ đầu ra độc lập và khối `2× 18650` nguồn nuôi nội bộ nối `XL6009` nâng áp `+5.0V` ổn định cấp cho toàn hệ thống (`STM32`, `OLED` và `2× Servo` qua `Relay 5V`).
+- **Quản lý lưu trữ & Chia tải dòng cao:** Sử dụng mạch `LM2596` hạ áp từ `18V` (qua Diode chống ngược `1N5822`) xuống `5V`, nạp qua `2× TP4056` cho khối `4× 18650` lưu trữ đầu ra độc lập và khối `2× 18650` nguồn nuôi nội bộ kết hợp mạch **Load Sharing (`AO3401 + 1N5822 + 10 kΩ`)** cấp vào `XL6009` nâng áp `+5.0V` ổn định cho toàn hệ thống (`STM32`, `OLED` và `2× Servo` qua `Relay 5V`).
 - **Chế độ tiết kiệm điện:** Quản trị dòng rò bằng cách ngắt nguồn ngoại vi Servo, ngủ đông khi thời tiết xấu/ban đêm và tự động khôi phục khi đủ nắng.
 
 ### 6. Performance
@@ -46,14 +46,14 @@ Tối đa hóa hiệu suất thu thập năng lượng mặt trời thông qua c
 - **Khả năng chịu tải:** Hệ thống không bị sụt áp gây reset vi điều khiển khi 2 động cơ Servo khởi động đồng thời (cách ly qua `Relay 5V` + tụ bù `1000 µF / 16V`).
 
 ### 7. Manufacturing Costs
-- **Ngân sách vật tư dự kiến:** `1.000.000 – 1.500.000 VNĐ` (tổng dự toán thực tế: **`1.280.000 VNĐ`**).
-- **Linh kiện chính:** Vi điều khiển `STM32F103C8T6`, tấm pin `Waveshare 18V–10W`, `LM2596`, `2× TP4056` (bảo vệ `DW01A`), `XL6009`, `2× Servo MG996R` (`20 kg·cm`), `6× pin 18650`, `OLED 0.96" I2C`, `Relay 5V` và linh kiện thụ động (`2N2222`, `1N4007`, tụ `1000 µF`, trở, nút nhấn).
-- Xem bảng kê chi tiết 15 hạng mục tại **[hardware/LinhKien.md](hardware/LinhKien.md)** hoặc mở trực tiếp **[hardware/LinhKien.csv](hardware/LinhKien.csv)**.
+- **Ngân sách vật tư dự kiến:** `1.000.000 – 1.500.000 VNĐ` (tổng dự toán thực tế: **`1.300.000 VNĐ`**).
+- **Linh kiện chính:** Vi điều khiển `STM32F103C8T6`, tấm pin `Waveshare 18V–10W`, `LM2596`, `2× TP4056` (bảo vệ `DW01A`), mạch Load Sharing (`AO3401` + `1N5822` + `10 kΩ`), `XL6009`, `2× Servo MG996R` (`20 kg·cm`), `6× pin 18650`, `OLED 0.96" I2C`, `Relay 5V` và linh kiện thụ động (`2N2222`, `1N4007`, tụ `1000 µF`, trở, nút nhấn).
+- Xem bảng kê chi tiết 16 hạng mục tại **[hardware/LinhKien.md](hardware/LinhKien.md)** hoặc mở trực tiếp **[hardware/LinhKien.csv](hardware/LinhKien.csv)**.
 
 ### 8. Power
-- **Nguồn thu:** 1 tấm quang điện đa tinh thể `Waveshare 18V–10W` (~`34 cm`).
+- **Nguồn thu:** 1 tấm quang điện đa tinh thể `Waveshare 18V–10W` (~`34 cm`), qua Diode chống ngược `1N5822` cấp cho `LM2596`.
 - **Nguồn lưu trữ đầu ra (Output):** Khối `4× pin Lithium 18650` dòng xả cao (`3.7V – 4.2V`) sạc qua `TP4056 #1`, hoạt động độc lập cho tải ngoài (không nối `XL6009`, không nuôi mạch điều khiển/Servo).
-- **Nguồn nuôi hệ thống:** Khối `2× pin 18650` sạc qua `TP4056 #2` nối trực tiếp bộ tăng áp `XL6009` (`+5.0V`), cấp cho nhánh động lực (`2× Servo MG996R` qua `Relay 5V` — *Shutdown*) và nhánh logic (`STM32 + OLED + LDR` qua LDO `3.3V` — *Never cutoff*), đảm bảo vi điều khiển luôn duy trì khả năng định kỳ thức dậy giám sát pin và vào chế độ ngủ an toàn khi không có ánh sáng mặt trời.
+- **Nguồn nuôi hệ thống:** Khối `2× pin 18650` sạc qua `TP4056 #2` kết hợp mạch **Load Sharing (`AO3401 + 1N5822 + 10 kΩ`)** cấp vào bộ tăng áp `XL6009` (`+5.0V`) — ban ngày ưu tiên bypass trực tiếp từ `LM2596` giúp tránh khóa quá dòng `DW01A` và sạc đầy tự ngắt chuẩn xác, ban đêm chuyển mượt về nguồn `2× 18650` nuôi nhánh logic (`STM32 + OLED + LDR` qua LDO `3.3V` — *Never cutoff*) và nhánh động lực (`2× Servo MG996R` qua `Relay 5V` — *Shutdown*).
 
 ### 9. Physical Size / Weight
 - **Kích thước ước tính:** `250 × 250 × 400 mm`.
@@ -87,7 +87,7 @@ solar-tracker/
 │   ├── hardware_spec.md                             # Đặc tả phần cứng & kiểm thử phần cứng
 │   └── software_spec.md                             # Đặc tả phần mềm, giao diện & lưu đồ
 ├── hardware/
-│   ├── LinhKien.md                                  # Danh mục linh kiện chi tiết (1.280.000 VNĐ)
+│   ├── LinhKien.md                                  # Danh mục linh kiện chi tiết (1.300.000 VNĐ)
 │   ├── LinhKien.csv                                 # Bảng linh kiện xuất Excel (UTF-8)
 │   ├── proteus/
 │   │   └── machtest.pdsprj                          # Sơ đồ nguyên lý mô phỏng Proteus 8

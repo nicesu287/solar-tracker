@@ -2,7 +2,7 @@
 
 Tài liệu này mô tả chi tiết từng khối phần cứng, bảng ánh xạ chân (`Pinout`), sơ đồ phân phối nguồn, mạch bảo vệ và bảng tiêu chuẩn kiểm thử phần cứng của hệ thống **Energy Storage with Solar Tracker System** (`EE3003 – Nhóm 7`).
 
-> Xem danh mục vật tư và chi phí dự toán (`1.280.000 VNĐ`) tại [hardware/LinhKien.md](../hardware/LinhKien.md).
+> Xem danh mục vật tư và chi phí dự toán (`1.300.000 VNĐ`) tại [hardware/LinhKien.md](../hardware/LinhKien.md).
 
 ---
 
@@ -41,14 +41,17 @@ Bộ điều khiển trung tâm **`STM32F103C8T6`** (ARM Cortex-M3 32-bit, xung 
 - Tấm quang điện đa tinh thể (*Polycrystalline*) `Waveshare 18V – 10W` (kích thước cạnh ~`34 cm`, điện áp danh định `18V`), đóng vai trò nguồn thu chính cấp điện áp DC đầu vào cho khối hạ áp và sạc pin.
 
 ### 2.4. Module hạ áp & Sạc pin (`LM2596` & `2× TP4056`)
-- **Module giảm áp Buck `LM2596`:** Hạ áp từ `18V` xuống bus chuẩn `5.0V` (dòng tải tối đa `3A`) cấp cho tầng sạc pin.
-- **Module sạc Lithium `TP4056` (2 mạch độc lập):** Quản lý sạc an toàn 3 giai đoạn (`Trickle Charge → CC 1A → CV 4.2V` và tự ngắt khi dòng giảm về `~100 mA`), tích hợp mạch bảo vệ `DW01A` + MOSFET kép cho cả 2 cụm pin `18650`.
+- **Chống dòng ngược đầu vào:** Mắc nối tiếp 1 Diode Schottky `1N5822` (`3A`) giữa tấm pin `18V–10W` và ngõ `IN+` của `LM2596` để ngăn dòng rò ngược ra tấm quang điện vào ban đêm.
+- **Module giảm áp Buck `LM2596`:** Hạ áp từ `18V` xuống bus chuẩn `5.0V` (dòng tải tối đa `3A`) cấp cho tầng sạc pin và nhánh bypass `Load Sharing`.
+- **Module sạc Lithium `TP4056` (2 mạch độc lập):** Quản lý sạc an toàn 3 giai đoạn (`Trickle Charge → CC 1A → CV 4.2V` và tự ngắt khi dòng giảm về `~100 mA`), tích hợp mạch bảo vệ `DW01A` + MOSFET kép cho cả 2 cụm pin `18650` (gắn tản nhiệt mini cho IC sạc).
 
-### 2.5. Khối lưu trữ đầu ra (`4× 18650`) & Nguồn nuôi hệ thống (`2× 18650` → `XL6009`)
+### 2.5. Khối lưu trữ đầu ra (`4× 18650`) & Nguồn nuôi hệ thống (`2× 18650` + Load Sharing → `XL6009`)
 - **Khối lưu trữ đầu ra (`4× 18650` High-Drain):** Mắc song song (`3.7V – 4.2V`), nhận sạc từ `TP4056 #1`, hoạt động như **khối pin sạc lưu trữ đầu ra (Output) độc lập** cho tải ngoài (không nối qua `XL6009` và không nuôi mạch điều khiển/Servo). Điện áp phản hồi qua cầu `10 kΩ / 10 kΩ` về `PA6`.
-- **Khối nguồn nuôi hệ thống (`2× 18650` + Boost `XL6009`):** Sạc độc lập qua `TP4056 #2` (đo áp qua `PA5`) và nối trực tiếp vào bộ tăng áp `XL6009` nâng từ `3.7V – 4.2V` lên `+5.0V` ổn định nuôi toàn bộ hệ thống:
-  - **Nhánh Logic (*Never cutoff*):** Qua bộ ổn áp LDO trên kit Blue Pill hạ xuống `3.3V` nuôi liên tục `STM32`, `OLED`, cụm `LDR` và nút nhấn (kể cả khi thiếu nắng/ban đêm).
-  - **Nhánh Động lực (*Shutdown function*):** Qua tiếp điểm `NO` của `Relay 5V` cấp cho `2× Servo MG996R`.
+- **Khối nguồn nuôi hệ thống (`2× 18650` + Mạch Load Sharing → Boost `XL6009`):** Sạc độc lập qua `TP4056 #2` (đo áp qua `PA5`, **không** nối tắt `B-` xuống `GND`). Giữa bus `5.0V` (`LM2596`), ngõ `OUT+` của `TP4056 #2` và ngõ vào `XL6009` bố trí mạch **Load Sharing (Power Path)** gồm **P-MOSFET `AO3401` (`4A`) + Diode Schottky `1N5822` (`3A`) + trở kéo xuống `10 kΩ`**:
+  - **Ban ngày (có `5.0V` từ `LM2596`):** `AO3401` khóa hoàn toàn, toàn bộ tải (`XL6009` + STM32 + 2 Servo) lấy điện trực tiếp từ `LM2596` qua `1N5822` (`≈ 4.6V`), tránh `DW01A` bị ngắt quá dòng khi 2 Servo khởi động đồng thời và đảm bảo `TP4056 #2` tự ngắt sạc chính xác khi pin đầy `4.2V`.
+  - **Ban đêm (mất nắng):** Điện trở `10 kΩ` kéo `G` xuống `0V` mở bão hòa `AO3401` (`D → S`), chuyển mượt sang dùng nguồn `2× 18650` qua `XL6009` nâng lên `+5.0V` ổn định mà không gây sụt áp:
+    - **Nhánh Logic (*Never cutoff*):** Qua bộ ổn áp LDO trên kit Blue Pill hạ xuống `3.3V` nuôi liên tục `STM32`, `OLED`, cụm `LDR` và nút nhấn (kể cả khi thiếu nắng/ban đêm).
+    - **Nhánh Động lực (*Shutdown function*):** Qua tiếp điểm `NO` của `Relay 5V` cấp cho `2× Servo MG996R`.
 
 ![Sơ đồ cây phân phối nguồn Power Tree](../hardware/diagrams/Hinh_Power_Tree_Solar_Tracker.png)
 
@@ -74,6 +77,7 @@ Bộ điều khiển trung tâm **`STM32F103C8T6`** (ARM Cortex-M3 32-bit, xung 
 | **`Relay 5V` & Tụ `1000 µF`** | Kích `PB0 = 0/1` và cho 2 Servo khởi động đồng thời; đo áp bus `5V`. | `PB0 = 0` cắt nguồn Servo về `0V`; `PB0 = 1` cấp đủ `5V`; bus `5V` không tụt dưới `4.75V`, `STM32` không reset. |
 | **`LM2596`** | Cấp `18V` từ tấm pin / nguồn DC vào `IN+/IN-`, đo áp ngõ ra `OUT+/OUT-`. | Điện áp ngõ ra đạt chuẩn `5.0V ± 0.1V` ổn định khi có tải sạc. |
 | **`TP4056`** | Cấp `5V` vào `IN+/IN-` sạc cho khối pin `18650`, theo dõi đèn báo và áp pin. | Đèn đỏ sáng khi đang sạc (`≈ 1A`), tự chuyển xanh và ngắt sạc khi pin đạt `4.2V ± 0.05V`. |
-| **`XL6009`** | Cấp nguồn từ khối `2× 18650` (`3.7V–4.2V`) vào ngõ vào, đo ngõ ra có tải. | Điện áp ngõ ra tăng ổn định đạt `5.0V ± 0.1V`. |
+| **`Mạch Load Sharing (AO3401 + 1N5822)`** | Đo áp tại `XL6009 IN+/IN-` ở 2 trạng thái: chỉ gắn pin `2× 18650` và khi cấp thêm `5.0V` từ `LM2596`. | Chỉ gắn pin: `XL6009 IN ≈ 3.7–4.2V`. Khi cấp thêm `5.0V`: `XL6009 IN ≈ 4.6–4.7V` (bypass qua `1N5822`), `TP4056` sạc đầy tự chuyển đèn xanh sạch sẽ. |
+| **`XL6009`** | Cấp nguồn từ ngõ ra Load Sharing (`3.7V–4.6V`) vào ngõ vào, đo ngõ ra có tải. | Điện áp ngõ ra tăng ổn định đạt `5.0V ± 0.1V`. |
 | **Pin `18650`** | Đo điện áp hở mạch và khi có tải của khối 4 pin đầu ra & khối 2 pin nguồn nuôi. | Điện áp nằm trong giới hạn an toàn `3.0V – 4.2V`; khối 2 pin nuôi ổn định `STM32` & `OLED` khi rút nguồn Solar. |
 | **`OLED 0.96" I2C`** | Gửi dữ liệu mẫu qua `PB6/PB7` (`400 kHz`, địa chỉ `0x3C / 0x78`). | Hiển thị rõ nét `%` pin, góc quay và trạng thái hệ thống, không sọc hình hay treo bus I2C. |
