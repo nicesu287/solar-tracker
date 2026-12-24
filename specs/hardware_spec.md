@@ -59,8 +59,12 @@ Bộ điều khiển trung tâm **`STM32F103C8T6`** (ARM Cortex-M3 32-bit, xung 
 - Màn hình `OLED 0.96"` (`SSD1306`, độ phân giải `128 × 64`) giao tiếp `I2C1` qua `PB6/PB7` (`400 kHz`, địa chỉ 7-bit `0x3C` / 8-bit `0x78`), hiển thị `%` pin 2 khối, điện áp Solar, góc `Pan/Tilt` và trạng thái hệ thống.
 
 ### 2.7. Mạch cách ly động lực `Relay 5V` & Tụ chống sụt áp
-- **Mạch kích & bảo vệ Relay:** Chân `PB0` điều khiển BJT NPN `2N2222` qua trở hạn dòng `1 kΩ` ($I_B \approx 2.6\text{ mA}$) để đóng/ngắt cuộn hút `Relay 5V` (`≈ 70 mA`); mắc song song ngược cực diode `1N4007` dập xung cảm ứng bảo vệ BJT.
-- **Tụ hóa chống sụt áp `1000 µF / 16V`:** Tiếp điểm `COM` nối `+5V` từ `XL6009`, tiếp điểm `NO` cấp nguồn cho 2 Servo kèm tụ hóa `1000 µF / 16V` nối xuống `GND` để bù dòng đề-pa tức thời, chống sụt áp reset `STM32`.
+- **Mạch kích & bảo vệ Relay:** Chân `PB0` điều khiển BJT NPN `2N2222` qua trở hạn dòng `1 kΩ` ($I_B \approx 2.6\text{ mA}$) để đóng/ngắt cuộn hút `Relay 5V` (`≈ 70 mA`); mắc song song ngược cực diode `1N4007` dập xung cảm ứng bảo vệ BJT (vạch bạc hướng về `+5V`).
+- **Tụ hóa chống sụt áp `1000 µF / 16V` (đặt TRƯỚC tiếp điểm `COM`):** Qua kiểm thử thực tế trên mạch, tụ hóa `1000 µF / 16V` được mắc trực tiếp tại ngõ ra `XL6009 OUT+/OUT-` (**trước chân `COM` của Relay**, cùng bus `+5.0V` nuôi `STM32`). Nhờ tụ luôn được nạp đầy sẵn `5.0V`, khi Relay đóng cấp nguồn qua `NO` cho 2 Servo `MG996R` tụ sẽ xả dòng bù tải tức thời thay vì hút dòng nạp gây sụt áp Reset `STM32` và lặp kêu Relay.
+
+| Sơ đồ nối dây thực tế Khối 3 (Load Sharing) | Sơ đồ nối dây thực tế Khối 4 (Tụ trước `COM`, Relay & Servo) |
+| :---: | :---: |
+| ![Sơ đồ nối dây Khối 3 Load Sharing](../hardware/diagrams/Hinh_Noi_Day_Khoi3_Load_Sharing.png) | ![Sơ đồ nối dây Khối 4 Relay & Servo](../hardware/diagrams/Hinh_Noi_Day_Khoi4_Relay_Servo.png) |
 
 ![Sơ đồ nguyên lý phân khối trên Proteus](../report/latex/images/img03_ch2_proteus_full.png)
 

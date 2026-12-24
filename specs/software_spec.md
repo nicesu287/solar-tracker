@@ -82,3 +82,13 @@ Hệ thống được xây dựng theo kiến trúc **bare-metal** (không sử 
 - **Độ tin cậy:** Vận hành liên tục 24/7 nhờ lọc trung bình 4 mẫu, giới hạn tốc độ quay `1° / 50 ms`, trễ nạp tụ khi đóng Relay và LED báo trạng thái `PC13`.
 - **Ổn định trước nhiễu môi trường:** Vùng chết `tol = 25` triệt tiêu rung lắc quanh điểm cân bằng; độ trễ ngắt Relay `1.0 s` tránh tắt nhầm khi mây/bóng lướt qua cảm biến.
 - **Khả năng bảo trì & mở rộng:** Mã nguồn tách rõ 6 module chức năng độc lập, tập trung tham số hiệu chuẩn để dễ kiểm thử từng phần.
+
+---
+
+## 5. Liên kết Triển khai Firmware Thực tế
+
+Mã nguồn firmware hoàn chỉnh đã được triển khai, biên dịch sạch (`0 errors, 0 warnings`) và nạp kiểm thử trên **`STM32F103C8T6`** tại **[firmware/README.md](../firmware/README.md)** (`firmware/Solar_Tracker_CubeMX/`):
+- **Tài nguyên:** `FLASH = 29,312 B / 64 KB (44.73%)`, `RAM = 3,368 B / 20 KB (16.45%)`.
+- **Hiển thị OLED:** 4 màn hình full-frame riêng biệt (`AUTO`, `PIN NGUON & PIN SAC`, `SLEEP` qua `PB1` và `PARK` qua `PB8`), kèm tự phục hồi bus `I2C1` (`400 kHz → 100 kHz`).
+- **Ngủ đông & Đánh thức:** RTC nội `LSI 40 kHz` Alarm `30 phút` (`EXTI17`) + `STM32 Stop Mode`, đánh thức tức thì bằng `PB1`/`PB8` (`EXTI1`/`EXTI8`) và tự khôi phục xung `72 MHz`.
+- **Bám sáng & Cân chỉnh thực tế:** Bám mượt `1° / 18–28 ms` (`tol = 50`, trễ ngắt Relay `3 s`), tâm phẳng `PARK`: `Pan 90° = 1950 µs`, `Tilt 45° = 1950 µs` (`Tilt 0°–90°`).

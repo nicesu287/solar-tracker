@@ -93,12 +93,15 @@ solar-tracker/
 │   │   └── machtest.pdsprj                          # Sơ đồ nguyên lý mô phỏng Proteus 8
 │   └── diagrams/
 │       ├── Hinh1_So_Do_Khoi_Solar_Tracker.png       # Sơ đồ khối phần cứng
-│       └── Hinh_Power_Tree_Solar_Tracker.png        # Sơ đồ Power Tree
+│       ├── Hinh_Power_Tree_Solar_Tracker.png        # Sơ đồ Power Tree
+│       ├── Hinh_Noi_Day_Khoi3_Load_Sharing.png      # Sơ đồ nối dây thực tế Khối 3
+│       └── Hinh_Noi_Day_Khoi4_Relay_Servo.png       # Sơ đồ nối dây thực tế Khối 4
 ├── report/
 │   ├── Bao_Cao_EE3003_Nhom07_Ch1-Ch3.pdf            # Báo cáo Chương 1–3 bản PDF
 │   └── latex/                                       # Mã nguồn LaTeX (main.tex + images/)
 └── firmware/
-    └── README.md                                    # Khu vực mã nguồn STM32F103C8T6 (đang triển khai)
+    ├── README.md                                    # Kiến trúc, hướng dẫn build & nạp
+    └── Solar_Tracker_CubeMX/                        # Mã nguồn STM32F103C8T6 + file .hex đã test
 ```
 
 - **Đặc tả Hệ thống (Specs):** [Tổng quan (`specs/README.md`)](specs/README.md) | [Hardware Spec](specs/hardware_spec.md) | [Software Spec](specs/software_spec.md)
@@ -106,6 +109,8 @@ solar-tracker/
 - **Mã nguồn báo cáo LaTeX (Overleaf-ready):** [report/latex/main.tex](report/latex/main.tex)
 - **Mạch mô phỏng Proteus:** [hardware/proteus/machtest.pdsprj](hardware/proteus/machtest.pdsprj)
 - **Danh mục linh kiện:** [hardware/LinhKien.md](hardware/LinhKien.md) | [hardware/LinhKien.csv](hardware/LinhKien.csv)
+- **Sơ đồ nối dây thực tế:** [Khối 3 Load Sharing](hardware/diagrams/Hinh_Noi_Day_Khoi3_Load_Sharing.png) | [Khối 4 Relay & 2 Servo](hardware/diagrams/Hinh_Noi_Day_Khoi4_Relay_Servo.png)
+- **Firmware `STM32F103C8T6`:** [firmware/README.md](firmware/README.md) | [Solar_Tracker_CubeMX.hex](firmware/Solar_Tracker_CubeMX/Solar_Tracker_CubeMX.hex)
 
 ---
 
@@ -115,4 +120,4 @@ solar-tracker/
 - [x] **Chương 2:** Đặc tả hệ thống (*Product, Design, Hardware, Software & Test Specification*)
 - [x] **Chương 3:** Thiết kế phần cứng (*Block Diagram, MCU Selection, Power Tree, ADC/Relay/I2C, Schematic & BOM*)
 - [ ] **Chương 4:** Thiết kế phần mềm (*Software Design*) — *Đang triển khai*
-- [ ] **Firmware & Thử nghiệm thực tế:** Hoàn thiện mã nguồn `STM32F103C8T6` trên `STM32CubeIDE` — *Kế tiếp*
+- [x] **Firmware & Thử nghiệm thực tế:** Hoàn thiện mã nguồn phân lớp `STM32F103C8T6` (`4` màn hình OLED, `RTC Stop Mode`, `Load Sharing`, `PARK` phẳng `90°/45°`) & nạp kiểm thử thành công
